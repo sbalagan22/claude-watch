@@ -80,7 +80,7 @@ You learn the whole interface in about a minute.
 - The session that matters most in the Dynamic Island and on the lock screen.
 - Alerts with their own sounds, over Bluetooth while the iPhone is near your Mac.
 
-It is not on the App Store: you build it with Xcode and a free Apple Account, for iOS 26 or later. It needs Claude Watch 2.0 on the Mac, which for now is also built from source.
+It is not on the App Store: you build it with Xcode and a free Apple Account, for iOS 26 or later. It needs Claude Watch 2.0 or later on the Mac.
 
 ### Let Claude Code install it
 
@@ -134,8 +134,11 @@ To do it by hand instead, follow [`phoneapp/README.md`](phoneapp/README.md).
 **[Download the latest release →](https://github.com/sbalagan22/claude-watch/releases/latest)**
 
 1. Open the `.dmg` and drag **Claude Watch** to Applications.
-2. Launch it. On first run it installs its Claude Code hooks for you, merging into your existing settings — nothing is overwritten.
-3. Run Claude Code as usual. The menu bar icon comes alive on the next session event.
+2. Launch it. Apple has not checked this app, so macOS stops it the first time: open System Settings › Privacy & Security, scroll down and click **Open Anyway**.
+3. On first run it installs its Claude Code hooks for you, merging into your existing settings — nothing is overwritten.
+4. Run Claude Code as usual. The menu bar icon comes alive on the next session event.
+
+To update from an older version, quit it and replace it in Applications.
 
 ### Build from source
 
