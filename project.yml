@@ -20,6 +20,21 @@ settings:
     CLANG_ENABLE_MODULES: YES
     GCC_WARN_UNINITIALIZED_AUTOS: YES
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    # `make SUFFIX=x` sets both, for a copy that shares nothing with the
+    # installed app.
+    CW_SUFFIX: ""
+    CW_NAME_SUFFIX: ""
+  configs:
+    Debug:
+      ONLY_ACTIVE_ARCH: YES           # as Swift packages do
+    Release:
+      DEPLOYMENT_POSTPROCESSING: YES  # strips symbols; the dSYM keeps them
+      STRIP_STYLE: non-global
+
+packages:
+  # Models, messages and the encrypted connection, for the Mac and the iPhone.
+  WatchLink:
+    path: shared/WatchLink
 
 targets:
   ClaudeWatch:
@@ -27,57 +42,93 @@ targets:
     platform: macOS
     deploymentTarget: "14.0"
     sources:
-      - path: Sources/ClaudeWatch
-      # Shipped inside the bundle so the app can install the hook bridge
-      # itself. Both land flat in Contents/Resources/.
-      - path: Resources/claude-watch-status.sh
+      - path: macapp/ClaudeWatch
+      - path: macapp/Shared
+      # The design's own files, shipped as they are.
+      - path: design/claude-watch-assets/tray
+        type: folder
         buildPhase: resources
-      - path: Scripts/install-hooks.py
+      - path: design/claude-watch-assets/svg/ui
+        type: folder
         buildPhase: resources
-      - path: Resources/done.wav
+      - path: design/claude-watch-assets/svg/still
+        type: folder
+        buildPhase: resources
+      - path: design/claude-watch-sounds
+        type: folder
         buildPhase: resources
       # The official logo: app icon, onboarding, About, panel header.
-      - path: Resources/AppIcon.icns
+      - path: macapp/Resources/AppIcon.icns
         buildPhase: resources
-      - path: Resources/AppMark.png
+      - path: macapp/Resources/AppMark.png
         buildPhase: resources
-      - path: Resources/AppMarkSmall.png
+      - path: macapp/Resources/AppMarkSmall.png
         buildPhase: resources
+    dependencies:
+      - package: WatchLink
+      # Copied out to Application Support when the hooks are installed.
+      - target: claude-watch-hook
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
     entitlements:
-      path: Resources/ClaudeWatch.entitlements
+      path: macapp/Resources/ClaudeWatch.entitlements
       properties:
         com.apple.security.app-sandbox: false
         com.apple.security.automation.apple-events: true
     info:
-      path: Resources/Info.plist
+      path: macapp/Resources/Info.plist
       properties:
-        CFBundleName: Claude Watch
-        CFBundleDisplayName: Claude Watch
+        CFBundleName: Claude Watch$(CW_NAME_SUFFIX)
+        CFBundleDisplayName: Claude Watch$(CW_NAME_SUFFIX)
+        CWSuffix: $(CW_SUFFIX)
         # The official logo. Without this key the bundle has no icon anywhere
         # LaunchServices draws one — Finder, the Accessibility list, dialogs.
         CFBundleIconFile: AppIcon
         CFBundleIconName: AppIcon
-        CFBundleIdentifier: com.sukhman.claudewatch
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
         CFBundlePackageType: APPL
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true          # menu bar only: no Dock icon, no app menu bar
         NSHumanReadableCopyright: "Not affiliated with Anthropic."
+        # Asked by macOS once "iPhone access" is on.
+        NSLocalNetworkUsageDescription: "Lets your paired iPhone reach Claude Watch on this network."
+        NSBonjourServices: [_claudewatch._tcp]
+        NSBluetoothAlwaysUsageDescription: "Pairs with your iPhone nearby, and wakes Claude Watch on it for alerts."
         NSAppleEventsUsageDescription: "Claude Watch activates the terminal or editor window for a Claude Code session when you click its row."
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.sukhman.claudewatch
-        MARKETING_VERSION: "1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.sukhman.claudewatch$(CW_SUFFIX)
+        MARKETING_VERSION: "2.0"
         INFOPLIST_KEY_LSUIElement: YES
         COMBINE_HIDPI_IMAGES: YES
+
+  # Runs on every hook event, so it links neither Foundation nor AppKit.
+  claude-watch-hook:
+    type: tool
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: macapp/HookHelper
+      - path: macapp/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sukhman.claudewatch$(CW_SUFFIX).hook
+        SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+        STRIP_INSTALLED_PRODUCT: YES
 
   ClaudeWatchTests:
     type: bundle.unit-test
     platform: macOS
     deploymentTarget: "14.0"
     sources:
-      - path: Tests/ClaudeWatchTests
+      - path: tests/ClaudeWatchTests
+      - path: tests/Fixtures
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: ClaudeWatch
     settings:
@@ -87,7 +138,94 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ClaudeWatch.app/Contents/MacOS/ClaudeWatch"
 
+  # The iPhone app. The colours and the way figures are written come from the
+  # Mac app's own files, so the two can't drift apart.
+  ClaudeWatchPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    configFiles:
+      Debug: phoneapp/Signing.xcconfig
+      Release: phoneapp/Signing.xcconfig
+    sources:
+      - path: phoneapp/ClaudeWatchPhone
+      - path: phoneapp/Shared
+      - path: phoneapp/Assets.xcassets
+      - path: macapp/ClaudeWatch/Design/Colors.swift
+      - path: macapp/ClaudeWatch/Components/Format.swift
+      # iOS looks for alert sounds at the top of the app.
+      - path: design/claude-watch-sounds
+        buildPhase: resources
+        includes: [needs-you.wav, done.wav, failed.wav, limit-reached.wav]
+    dependencies:
+      - package: WatchLink
+      - target: ClaudeWatchIsland
+    info:
+      path: phoneapp/Info.plist
+      properties:
+        CFBundleDisplayName: Claude Watch
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes: [{CFBundleURLName: com.sukhman.claudewatch.phone, CFBundleURLSchemes: [claudewatch]}]
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: "Scans the pairing code on your Mac."
+        NSMicrophoneUsageDescription: "Lets you talk to Claude. What you say is turned into text on this iPhone."
+        NSSpeechRecognitionUsageDescription: "Turns what you say into text, on this iPhone only."
+        NSFaceIDUsageDescription: "Checks that it’s you before a risky request is allowed, or the app opens."
+        NSLocalNetworkUsageDescription: "Finds and talks to your Mac on the same Wi-Fi."
+        NSBonjourServices: [_claudewatch._tcp]
+        UIBackgroundModes: [fetch, bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: "Pairs with your Mac nearby, and lets it wake this app for alerts."
+        BGTaskSchedulerPermittedIdentifiers: [com.sukhman.claudewatch.phone.refresh]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PHONE_BUNDLE_ID)
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  # The Dynamic Island and the lock screen.
+  ClaudeWatchIsland:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    configFiles:
+      Debug: phoneapp/Signing.xcconfig
+      Release: phoneapp/Signing.xcconfig
+    sources:
+      - path: phoneapp/ClaudeWatchIsland
+        excludes: [Info.plist]
+      - path: phoneapp/Shared
+      - path: phoneapp/Assets.xcassets
+      - path: macapp/ClaudeWatch/Design/Colors.swift
+    dependencies:
+      - package: WatchLink
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: phoneapp/ClaudeWatchIsland/Info.plist
+      properties:
+        CFBundleDisplayName: Claude Watch
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension: {NSExtensionPointIdentifier: com.apple.widgetkit-extension}
+        UIAppFonts: [Shutter.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PHONE_BUNDLE_ID).island
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+
 schemes:
+  ClaudeWatchPhone:
+    build:
+      targets:
+        ClaudeWatchPhone: all
   ClaudeWatch:
     build:
       targets:

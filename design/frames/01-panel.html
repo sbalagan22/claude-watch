@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Claude Watch panel prototype</title>
+<script src="3a6cdc4d-e4f8-4412-9942-c3fbd48cddec"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.cw{--bg:#151514;--ln:rgba(250,249,245,.09);--tx:#FAF9F5;--mu:#A8A69D;--ac:#E88B69;--fl:#E0675A;--ok:#9DBB8A;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+.cw button,.cw input,.cw select{font:inherit;color:inherit}.cw button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.cw h2{margin:0 0 6px;font-size:12px;font-weight:600}.cw h2 span{color:var(--mu);font-weight:400;margin-left:4px}
+.cw button:focus-visible,.cw a:focus-visible,.cw select:focus-visible,.cw label:focus-within{outline:2px solid #D97757;outline-offset:1px}
+.panel{background:var(--bg);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(250,249,245,.1),0 24px 60px rgba(0,0,0,.5)}
+.mbar{position:absolute;inset:0 0 auto 0;height:30px;background:rgba(11,11,10,.72);display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 14px;font-size:12.5px;font-weight:500}
+.mitem{display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 7px;border-radius:6px;background:rgba(250,249,245,.12);font-size:12.5px;font-weight:500}
+.sub{font-size:11.5px;color:var(--mu)}.num{font-variant-numeric:tabular-nums}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0E0E0D;border-radius:9px;box-shadow:inset 0 0 0 1px var(--ln)}.dl{padding:0 12px 0 0}.dl i{display:inline-block;width:32px;text-align:right;margin-right:8px;font-style:normal;color:#8A8880}
+.cw .b{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;box-sizing:border-box;border:0;border-radius:7px;background:rgba(250,249,245,.09);font-size:12.5px;font-weight:500;white-space:nowrap;color:var(--tx)}.cw .b:hover{background:rgba(250,249,245,.15)}
+.cw .g{background:none;color:var(--mu);padding:0 8px}.cw .p{background:#D97757;color:#141413;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}.cw .p:hover{background:#E88B69}.cw .big{height:36px;padding:0 18px;border-radius:9px;font-size:13px;justify-content:center}
+.cw kbd{font:inherit;font-weight:400;opacity:.75}.cw .k{min-width:22px;height:22px;line-height:22px;box-sizing:border-box;text-align:center;border-radius:5px;background:#2A2A27;color:var(--tx);opacity:1}
+.cw .ib{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mu)}.cw .ib:hover,.cw .mi:hover{background:rgba(250,249,245,.09);color:var(--tx)}
+.head{display:flex;align-items:center;padding:10px 12px 10px 8px}.track{display:block;height:5px;border-radius:3px;background:#33332F;overflow:hidden}.track>*{height:5px;border-radius:3px;background:#D5D3CA}
+.cw .foot{flex:none;box-sizing:border-box;width:100%;border-top:1px solid var(--ln);background:#1A1A18;padding:12px 16px;display:grid;grid-template-columns:64px 1fr 1fr;gap:18px;align-items:center}
+.strip{display:grid;grid-template-columns:auto auto auto auto;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.card{border-radius:11px;background:#1C1C1A;box-shadow:inset 0 0 0 1px var(--ln);padding:12px}
+.seg{display:flex;border-radius:8px;background:rgba(250,249,245,.06);padding:2px}.cw .seg button{height:26px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500}
+p,.oh,.wb{text-wrap:balance}.oh{margin:0;font-size:27px;line-height:1.15;letter-spacing:-.03em;font-weight:600}.op{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--mu)}.ck{display:flex;gap:10px;align-items:center;font-size:13.5px}.ck svg{color:var(--ac);flex:none}.gl{color:var(--mu)}.ad{color:#BAD3AB;white-space:pre}
+.cw .mi{display:flex;justify-content:space-between;align-items:center;width:100%;height:28px;padding:0 10px;border-radius:6px}.sk{display:block;height:10px;border-radius:5px;background:#2A2A27}
+.spin{transform-origin:18px 18px;transform:rotate(38deg);animation:var(--sp,spin) 2.5s linear infinite}.blink{animation:var(--bl,blink) 1s steps(1,end) infinite}.grow{transform-origin:18px 18px;animation:var(--gr,grow) 1.25s ease-in-out infinite}.halo{display:var(--ha,none)}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes blink{0%{opacity:1}50%{opacity:.15}}@keyframes grow{0%,100%{transform:scale(.7)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.spin,.blink,.grow{animation:none}.halo{display:inline}}
+</style>
+</helmet>
+<div class="cw" style="position:relative;width:460px;height:800px;box-sizing:border-box;background:#1D1B19;overflow:hidden">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><path id="gem" d="M18 3C19.6 11 25 16.4 33 18C25 19.6 19.6 25 18 33C16.4 25 11 19.6 3 18C11 16.4 16.4 11 18 3Z"></path>
+<mask id="cutCorner" sc-camel-mask-units="userSpaceOnUse" x="0" y="0" width="36" height="36"><rect width="36" height="36" fill="#fff"></rect><circle cx="29" cy="7" r="9" fill="#000"></circle></mask>
+<clipPath id="cl"><path d="M0 0H20.5L15 15L21 20L14.5 36H0Z"></path></clipPath><clipPath id="cr"><path d="M36 0H20.5L15 15L21 20L14.5 36H36Z"></path></clipPath><clipPath id="cb"><rect x="0" y="19" width="36" height="17"></rect></clipPath></defs><symbol id="off" sc-camel-view-box="0 0 36 36"><use href="#gem" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" transform="translate(1.3 1.3) scale(.93)"></use></symbol><symbol id="idle" sc-camel-view-box="0 0 36 36"><use href="#gem" fill="currentColor"></use></symbol><symbol id="work" sc-camel-view-box="0 0 36 36"><g class="spin"><use href="#gem" fill="currentColor"></use></g></symbol><symbol id="need" sc-camel-view-box="0 0 36 36"><g mask="url(#cutCorner)"><use href="#gem" fill="currentColor"></use></g><circle class="blink" cx="29" cy="7" r="6" fill="currentColor"></circle></symbol><symbol id="done" sc-camel-view-box="0 0 36 36"><g class="grow"><use href="#gem" fill="currentColor"></use></g><circle class="halo" cx="18" cy="18" r="16.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle></symbol><symbol id="fail" sc-camel-view-box="0 0 36 36"><g transform="translate(-2.6 1.5)"><g clip-path="url(#cl)"><use href="#gem" fill="currentColor"></use></g></g><g transform="translate(2.6 -1.5)"><g clip-path="url(#cr)"><use href="#gem" fill="currentColor"></use></g></g></symbol><symbol id="limit" sc-camel-view-box="0 0 36 36"><use href="#gem" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" transform="translate(1.3 1.3) scale(.93)"></use><g clip-path="url(#cb)"><use href="#gem" fill="currentColor"></use></g></symbol><symbol id="i-search" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></g></symbol><symbol id="i-chart" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V8M8 13.5V2.500M13 13.5V6"></path></g></symbol><symbol id="i-gear" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6M12.500 5H14M2 11h1.500M8 11h6"></path><circle cx="10.200" cy="5" r="2"></circle><circle cx="5.800" cy="11" r="2"></circle></g></symbol><symbol id="i-branch" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.500" cy="3.500" r="1.800"></circle><circle cx="4.500" cy="12.500" r="1.800"></circle><circle cx="11.500" cy="5" r="1.800"></circle><path d="M4.500 5.300V10.700M11.500 6.800C11.500 9.500 4.500 8 4.500 10.700"></path></g></symbol><symbol id="i-term" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.800" y="2.500" width="12.400" height="11" rx="2.400"></rect><path d="M4.800 6L7 8L4.800 10M8.500 10.300H11"></path></g></symbol><symbol id="i-back" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8L10 13"></path></g></symbol><symbol id="i-warn" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.200L14.500 13.500H1.500ZM8 6.500V9.500M8 11.600V11.700"></path></g></symbol><symbol id="i-check" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.300"></circle><path d="M5.300 8.200L7.200 10.100L10.800 6.200"></path></g></symbol><symbol id="i-todo" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.300"></circle></g></symbol><symbol id="i-now" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.300"></circle></g><circle cx="8" cy="8" r="3" fill="currentColor"></circle></symbol><symbol id="i-bell" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.500H13C11.800 10.300 11.800 9 11.800 7A3.800 3.800 0 0 0 4.200 7C4.200 9 4.200 10.300 3 11.500ZM6.600 13.700H9.400"></path></g></symbol><symbol id="i-eye" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 8C3 5 5.300 3.700 8 3.700S13 5 14.500 8C13 11 10.700 12.300 8 12.300S3 11 1.500 8Z"></path><circle cx="8" cy="8" r="2"></circle></g></symbol><symbol id="i-key" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.500" y="4" width="13" height="8.500" rx="2"></rect><path d="M4.300 7H4.400M8 7H8.100M11.600 7H11.700M5.500 9.800H10.500"></path></g></symbol><symbol id="i-plug" sc-camel-view-box="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 1.800V5M10.500 1.800V5M3.500 5H12.500V7.500A4.500 4.500 0 0 1 3.500 7.500ZM8 12V14.500"></path></g></symbol></svg><div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(90% 70% at 80% 0%,#3A2A22 0%,rgba(29,27,25,0) 70%)"></div>
+<div class="mbar"><span class="mitem" style="color:{{ barColor }}"><svg width="18" height="18" role="img" aria-label="{{ barLabel }}"><use href="{{ barIcon }}"></use></svg><span style="color:#FAF9F5">{{ barText }}</span></span><svg width="17" height="13" sc-camel-view-box="0 0 17 13" fill="none" stroke="#FAF9F5" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.500 4.500C5.500 1 11.500 1 15.500 4.500M4 7.500C6.700 5.300 10.300 5.300 13 7.500"></path><circle cx="8.500" cy="10.700" r="1" fill="#FAF9F5" stroke="none"></circle></svg><svg width="25" height="12" sc-camel-view-box="0 0 25 12" aria-hidden="true"><rect x=".6" y=".6" width="21" height="10.800" rx="3" fill="none" stroke="#FAF9F5" stroke-opacity=".5"></rect><rect x="2.200" y="2.200" width="15" height="7.600" rx="1.700" fill="#FAF9F5"></rect><rect x="23" y="4" width="1.500" height="4" rx=".7" fill="#FAF9F5" fill-opacity=".5"></rect></svg><span>Sun 9:41 PM</span></div>
+<div class="panel" style="position:absolute;top:38px;right:24px;width:388px;max-height:738px">
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:4px;padding:10px 10px 8px;align-items:center">
+<label style="flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:8px;background:rgba(250,249,245,.06);color:var(--mu)"><svg width="14" height="14" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" aria-label="Search sessions" placeholder="Search sessions" value="{{ q }}" sc-camel-on-change="{{ onSearch }}" style="flex:1;min-width:0;border:0;background:none;color:var(--tx);outline:none;font-size:13px"></label>
+<button type="button" class="ib" aria-label="Usage" title="Usage" sc-camel-on-click="{{ usage }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-chart"></use></svg></button>
+<a class="ib" href="Settings.dc.html" aria-label="Settings" title="Settings"><svg width="16" height="16" aria-hidden="true"><use href="#i-gear"></use></svg></a>
+</div>
+<div style="flex:0 1 auto;min-height:0;overflow:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<div style="border-radius:11px;padding:{{ r.pad }};background:{{ r.bg }};box-shadow:{{ r.ring }}">
+<div style="display:flex;align-items:center;gap:4px">
+<button type="button" class="row" sc-camel-on-click="{{ r.open }}" style="flex:1;min-width:0;display:grid;grid-template-columns:20px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center">
+<span style="display:flex;color:{{ r.color }}"><svg width="20" height="20" aria-hidden="true"><use href="{{ r.icon }}"></use></svg></span>
+<span class="el" style="font-weight:600;font-size:13.500px;letter-spacing:-.01em">{{ r.name }}</span>
+<span style="font-size:11.500px;font-weight:600;text-align:right;color:{{ r.color }}">{{ r.state }} <span class="num" style="color:var(--mu);font-weight:400">{{ r.time }}</span></span>
+<span></span><span class="sub el" style="display:flex;align-items:center;gap:5px"><span>{{ r.folder }}</span><svg width="11" height="11" aria-hidden="true" style="flex:none"><use href="#i-branch"></use></svg><span class="el">{{ r.branch }}</span></span><span class="num" style="font-size:12px;text-align:right">{{ r.cost }}</span>
+<span></span><span class="sub el">{{ r.term }} · {{ r.model }}</span><span class="sub num" style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" fill="none" stroke-width="2.200" aria-hidden="true"><circle cx="6" cy="6" r="4.700" stroke="#3A3A36"></circle><circle cx="6" cy="6" r="4.700" stroke="#D5D3CA" sc-camel-path-length="100" stroke-dasharray="{{ r.dash }}" transform="rotate(-90 6 6)"></circle></svg><span>{{ r.ctxW }} ctx</span></span>
+</button>
+<sc-if value="{{ r.calm }}" hint-placeholder-val="{{ true }}"><button type="button" class="ib" aria-label="Jump to terminal" title="Jump to terminal" sc-camel-on-click="{{ r.jump }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-term"></use></svg></button></sc-if>
+</div>
+<sc-if value="{{ r.needs }}" hint-placeholder-val="{{ false }}">
+<div class="code el" style="margin-top:10px;padding:8px 10px;white-space:nowrap">{{ r.ask }}</div>
+<div style="margin-top:8px;display:flex;gap:6px;align-items:center">
+<button type="button" class="b p" sc-camel-on-click="{{ r.allow }}">Allow</button>
+<button type="button" class="b" sc-camel-on-click="{{ r.deny }}">Deny</button>
+<button type="button" class="b" sc-camel-on-click="{{ r.review }}">Review</button>
+<button type="button" class="b g" style="margin-left:auto" sc-camel-on-click="{{ r.jump }}"><svg width="14" height="14" aria-hidden="true"><use href="#i-term"></use></svg>Jump to terminal</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}"><p style="padding:32px 12px;margin:0;color:var(--mu);text-align:center">No sessions match “{{ q }}”.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div class="head"><button type="button" class="b g" sc-camel-on-click="{{ back }}"><svg width="12" height="12" aria-hidden="true"><use href="#i-back"></use></svg>Sessions</button><button type="button" class="b" style="margin-left:auto" sc-camel-on-click="{{ cur.jump }}"><svg width="14" height="14" aria-hidden="true"><use href="#i-term"></use></svg>Jump to terminal</button></div>
+<div style="flex:0 1 auto;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:12px;align-items:center"><span style="display:flex;color:{{ cur.color }}"><svg width="32" height="32" aria-hidden="true"><use href="{{ cur.icon }}"></use></svg></span><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:17px;letter-spacing:-.015em">{{ cur.name }}</h1><div class="sub el" style="margin-top:2px">{{ cur.folder }} · {{ cur.branch }} · {{ cur.term }}</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:600;color:{{ cur.color }}">{{ cur.state }}</div><div class="sub num" style="margin-top:2px">{{ cur.time }}</div></div></div>
+<div class="code" style="padding:10px 12px;display:flex;gap:8px;overflow-wrap:anywhere"><span style="color:var(--mu)">$</span><span style="flex:1">{{ cur.cmd }}</span></div>
+<div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Context</span><span class="num sub">{{ cur.ctxK }} of 200k · {{ cur.ctxW }}</span></div><div class="track" style="margin-top:6px"><div style="width:{{ cur.ctxW }}"></div></div></div>
+<div class="strip"><sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><div><div class="sub">{{ s.k }}</div><div class="num" style="font-weight:600;font-size:14px;margin-top:2px">{{ s.v }}</div></div></sc-for></div>
+<div><h2>Tasks <span>{{ cur.taskCount }}</span></h2>
+<sc-for list="{{ cur.taskList }}" as="t" hint-placeholder-count="4"><div style="display:flex;gap:10px;min-height:26px;align-items:center;color:{{ t.c }}"><svg width="15" height="15" role="img" aria-label="{{ t.s }}"><use href="{{ t.i }}"></use></svg><span>{{ t.l }}</span></div></sc-for></div>
+<sc-if value="{{ cur.hasSubs }}" hint-placeholder-val="{{ true }}"><div><h2>Subagents <span>{{ cur.subCount }}</span></h2>
+<sc-for list="{{ cur.subList }}" as="a" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px;min-height:26px;padding-left:{{ a.p }}"><svg width="14" height="14" aria-hidden="true" style="color:{{ a.c }}"><use href="{{ a.i }}"></use></svg><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">{{ a.n }}</span><span class="sub num" style="margin-left:auto">{{ a.m }}</span></div></sc-for></div></sc-if>
+<div><h2>Activity</h2>
+<sc-for list="{{ cur.evs }}" as="e" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:9px 1fr auto;gap:10px;min-height:26px;align-items:center;position:relative"><span style="width:7px;height:7px;border-radius:4px;background:{{ e.d }}"></span><span class="el">{{ e.x }}</span><span class="sub num">{{ e.t }}</span></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPerm }}" hint-placeholder-val="{{ false }}">
+<div class="head"><button type="button" class="b g" sc-camel-on-click="{{ back }}"><svg width="12" height="12" aria-hidden="true"><use href="#i-back"></use></svg>Sessions</button></div>
+<div style="flex:0 1 auto;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:12px;align-items:center"><span style="display:flex;color:var(--ac)"><svg width="36" height="36" aria-hidden="true"><use href="#need"></use></svg></span><div><h1 style="margin:0;font-size:18px;letter-spacing:-.015em">{{ cur.permTitle }}</h1><div class="sub" style="margin-top:2px">{{ cur.name }} · waiting {{ cur.time }}</div></div></div>
+<sc-if value="{{ cur.isDiff }}" hint-placeholder-val="{{ true }}">
+<div class="code" style="overflow:hidden;line-height:22px;white-space:pre">
+<div style="padding:6px 12px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;color:var(--mu)"><span>prisma/schema.prisma</span><span><span style="color:var(--ok)">+2</span> <span style="color:var(--fl)">−1</span></span></div>
+<div style="padding:6px 0"><div class="dl"><i>14</i>  model Account {</div><div class="dl"><i>15</i>    id      String @id</div>
+<div class="dl" style="background:rgba(224,103,90,.13);color:#F0A399"><i>16</i>−   plan    String</div>
+<div class="dl" style="background:rgba(157,187,138,.12);color:#BAD3AB"><i>16</i>+   planId  String</div>
+<div class="dl" style="background:rgba(157,187,138,.12);color:#BAD3AB"><i>17</i>+   tier    Tier   @default(FREE)</div>
+<div class="dl"><i>18</i>  }</div></div></div>
+</sc-if>
+<sc-if value="{{ cur.isCmd }}" hint-placeholder-val="{{ false }}">
+<div class="code" style="padding:14px 12px;font-size:13px;line-height:20px;overflow-wrap:anywhere"><span style="color:var(--mu)">$ </span>rm -rf ./dist <span style="color:#F0A399;background:rgba(224,103,90,.16);border-radius:4px;padding:1px 4px">../shared/.cache</span></div>
+</sc-if>
+<div role="note" style="border-radius:10px;padding:12px;display:flex;gap:10px;background:rgba(224,103,90,.1);box-shadow:inset 0 0 0 1px rgba(224,103,90,.28)"><svg width="18" height="18" aria-hidden="true" style="flex:none;color:#F0857A"><use href="#i-warn"></use></svg><div><div style="font-weight:600;color:#F5A79E">{{ cur.riskTitle }}</div><div style="font-size:12.500px;line-height:1.450;margin-top:2px;color:#D5D3CA">{{ cur.risk }}</div></div></div>
+<div style="display:grid;grid-template-columns:72px 1fr;row-gap:8px;font-size:12.500px;padding:2px 0"><span class="sub">Tool</span><span>{{ cur.tool }}</span><span class="sub">Runs in</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">~/code/{{ cur.folder }}</span><span class="sub">Branch</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">{{ cur.branch }}</span><span class="sub">Terminal</span><span>{{ cur.term }}</span></div>
+</div>
+<div style="padding:12px 16px 14px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button type="button" class="b big" sc-camel-on-click="{{ cur.deny }}">Deny <kbd>⌘⌫</kbd></button>
+<button type="button" class="b big p" sc-camel-on-click="{{ cur.allow }}">Allow once <kbd>⌘↩</kbd></button></div>
+<button type="button" class="b g" style="justify-content:center" sc-camel-on-click="{{ cur.jump }}"><svg width="14" height="14" aria-hidden="true"><use href="#i-term"></use></svg>Answer in terminal</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isUsage }}" hint-placeholder-val="{{ false }}">
+<div class="head"><button type="button" class="b g" sc-camel-on-click="{{ back }}"><svg width="12" height="12" aria-hidden="true"><use href="#i-back"></use></svg>Sessions</button><div class="seg" style="margin-left:auto"><sc-for list="{{ ranges }}" as="g" hint-placeholder-count="3"><button type="button" sc-camel-on-click="{{ g.pick }}" aria-pressed="{{ g.on }}" style="background:{{ g.bg }};color:{{ g.c }}">{{ g.label }}</button></sc-for></div></div>
+<div style="flex:0 1 auto;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="sub">{{ u.title }}</div><div class="num" style="font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.100;margin-top:2px">{{ u.cost }}</div></div><div style="text-align:right"><div class="sub">Tokens</div><div class="num" style="font-size:17px;font-weight:600;margin-top:4px">{{ u.tokens }}</div></div></div>
+<div role="img" aria-label="Cost per period bar chart" style="display:flex;gap:8px;align-items:flex-end;height:112px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px"><span class="num" style="font-size:11px;color:{{ b.c }}">{{ b.v }}</span><div style="width:100%;height:{{ b.h }};background:{{ b.bg }};border-radius:5px"></div><span style="font-size:11px;color:{{ b.c }}">{{ b.l }}</span></div></sc-for></div>
+<div><h2>Last 20 weeks</h2><div role="img" aria-label="Daily cost heatmap, busiest on weekdays" style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);grid-auto-columns:minmax(0,1fr);gap:3px"><sc-for list="{{ heat }}" as="h" hint-placeholder-count="140"><div style="background:{{ h.o }};border-radius:3px"></div></sc-for></div><div class="sub" style="display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:7px"><span>$0</span><sc-for list="{{ legend }}" as="h" hint-placeholder-count="5"><span style="width:11px;height:11px;border-radius:3px;background:{{ h.o }}"></span></sc-for><span>$15+</span></div></div>
+<div><div class="seg" style="width:max-content;margin-bottom:8px"><sc-for list="{{ groups }}" as="g" hint-placeholder-count="2"><button type="button" sc-camel-on-click="{{ g.pick }}" aria-pressed="{{ g.on }}" style="background:{{ g.bg }};color:{{ g.c }}">{{ g.label }}</button></sc-for></div>
+<sc-for list="{{ breakdown }}" as="b" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:84px 1fr 60px;gap:10px;align-items:center;min-height:25px"><span>{{ b.n }}</span><span class="track"><span style="display:block;width:{{ b.w }}"></span></span><span class="num" style="text-align:right">{{ b.v }}</span></div></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="card"><div class="sub">5 hour limit</div><div class="num" style="font-size:20px;font-weight:600;margin:3px 0 8px">64%</div><div class="track"><div style="width:64%"></div></div><div class="sub" style="margin-top:8px">Resets 11:40 PM</div></div><div class="card"><div class="sub">Weekly limit</div><div class="num" style="font-size:20px;font-weight:600;margin:3px 0 8px">38%</div><div class="track"><div style="width:38%"></div></div><div class="sub" style="margin-top:8px">Resets Thu 9:00 AM</div></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:0 10px 10px;padding:9px 12px;border-radius:9px;background:#2A2A27;font-size:12.500px">{{ toast }}</div></sc-if>
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="foot" sc-camel-on-click="{{ usage }}" aria-label="Open usage"><span><span class="sub">Today</span><b class="num" style="display:block;font-size:16px;letter-spacing:-.02em;margin-top:1px">$7.42</b></span>
+<span><span style="display:flex;justify-content:space-between"><span class="sub">5 hour</span><span class="num" style="font-size:11.500px">64%</span></span><span class="track" style="margin-top:7px"><span style="display:block;width:64%"></span></span></span>
+<span><span style="display:flex;justify-content:space-between"><span class="sub">Weekly</span><span class="num" style="font-size:11.500px">38%</span></span><span class="track" style="margin-top:7px"><span style="display:block;width:38%"></span></span></span></button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;view&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;list&quot;,&quot;detail&quot;,&quot;perm&quot;,&quot;usage&quot;],&quot;default&quot;:&quot;list&quot;},&quot;sel&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:460,&quot;height&quot;:800}}">
+class Component extends DCLogic {
+constructor(p){super(p);this.state={view:null,sel:null,q:'',done:{},toast:'',range:'Day',group:'Project'};}
+renderVals(){
+const S=this.state, view=S.view||this.props.view||'list';
+const data=[
+{id:'a',st:'need',name:'Add the migration',folder:'webapp',branch:'feat/billing-v2',time:'1:35',term:'iTerm',model:'Opus 5.6',ctx:62,cost:'$1.84',ask:'Edit prisma/schema.prisma  +2 −1',tool:'Edit',isDiff:true,cmd:'edit prisma/schema.prisma',permTitle:'Edit this file?',riskTitle:'This drops a column',risk:'Account.plan and everything in it is deleted when the migration runs.',
+io:'488k / 31k',lines:'+96 −12',files:'4',tasks:[['Read the billing schema',2],['Split plan into planId and tier',1],['Write the migration',0],['Backfill existing accounts',0]],subs:[['schema-reader',0,'22s · $0.06',2]],ev:[['Asked to edit schema.prisma','9:39:25',1],['Read 6 files','9:37:02'],['Session started','9:34:18']]},
+{id:'b',st:'need',name:'Clean old builds',folder:'infra',branch:'chore/cleanup',time:'0:42',term:'Ghostty',model:'Sonnet 5.6',ctx:31,cost:'$0.38',ask:'$ rm -rf ./dist ../shared/.cache',tool:'Bash',isCmd:true,cmd:'rm -rf ./dist ../shared/.cache',permTitle:'Run this command?',riskTitle:'Deletes files outside this project',risk:'../shared/.cache is not inside infra. Deleted files do not go to the Trash.',
+io:'141k / 9k',lines:'+4 −0',files:'1',tasks:[['Find build output over 30 days old',2],['Delete it',1],['Add dist to .gitignore',0]],subs:[],ev:[['Asked to run rm -rf','9:40:18',1],['Listed 214 MB of old builds','9:39:51'],['Session started','9:38:30']]},
+{id:'c',st:'work',name:'Refactor the parser',folder:'api',branch:'refactor/parser',time:'5:20',term:'VS Code',model:'Sonnet 5.6',ctx:48,cost:'$0.96',cmd:'pnpm tsc --noEmit',
+io:'327k / 28k',lines:'+212 −168',files:'9',tasks:[['Map every caller of parse()',2],['Move tokenizer to its own file',2],['Fix type errors',1],['Update the tests',0]],subs:[['caller-search',0,'41s · $0.08',2]],ev:[['Running the type checker','9:40:47',1],['Edited src/parser/tokenizer.ts','9:39:30'],['Edited src/parser/index.ts','9:38:12'],['Session started','9:35:40']]},
+{id:'d',st:'work',name:'Fix flaky auth test',folder:'api',branch:'fix/flaky-auth',time:'24:10',term:'Terminal',model:'Opus 5.6',ctx:81,cost:'$2.41',cmd:'pnpm vitest run auth --repeat 20',
+io:'812k / 64k',lines:'+184 −37',files:'6',tasks:[['Read auth middleware and tests',2],['Reproduce the flake, 3 of 20 runs',2],['Freeze the clock in token tests',1],['Run the suite 50 times',0]],subs:[['explore-codebase',0,'48s · $0.09',2],['read-tests',1,'12s · $0.02',2],['test-runner',0,'2:14 · $0.21',1],['log-reader',1,'0:31 · $0.03',1]],ev:[['Running the auth tests','9:40:47',1],['Started test-runner','9:38:36'],['Edited tests/auth.test.ts','9:31:04'],['You allowed pnpm install','9:22:47'],['Session started','9:16:50']]},
+{id:'e',st:'done',name:'Write the README',folder:'scratch',branch:'main',time:'3:02',term:'Warp',model:'Haiku 5.5',ctx:12,cost:'$0.11',cmd:'git diff --stat README.md',
+io:'58k / 6k',lines:'+74 −3',files:'1',tasks:[['Read the project',2],['Write install and usage',2],['Check the links',2]],subs:[],ev:[['Finished','9:36:20',1],['Edited README.md','9:35:41'],['Session started','9:33:18']]}];
+const names={need:'Needs you',work:'Working',done:'Done',idle:'Idle'};
+const col={need:'var(--ac)',done:'var(--ac)',work:'var(--tx)',idle:'var(--mu)'};
+const ti=['#i-todo','#i-now','#i-check'],tn=['To do','In progress','Done'],tc=['var(--mu)','var(--tx)','var(--mu)'];
+const rows=data.map(d=>{const dec=S.done[d.id];const st=dec?(dec==='allow'?'work':'idle'):d.st;const need=st==='need';
+return {...d,ctxW:d.ctx+'%',ctxK:d.ctx*2+'k',dash:d.ctx+' 100',icon:'#'+st,state:names[st],color:col[st],needs:need,calm:!need,
+pad:need?'12px':'8px 6px 8px 12px',bg:need?'#20201D':'transparent',ring:need?'inset 0 0 0 1px rgba(232,139,105,.3)':'none',
+taskCount:d.tasks.filter(t=>t[1]===2).length+' of '+d.tasks.length,taskList:d.tasks.map(t=>({l:t[0],i:ti[t[1]],s:tn[t[1]],c:tc[t[1]]})),
+hasSubs:d.subs.length>0,subCount:String(d.subs.length),subList:d.subs.map(a=>({n:a[0],p:a[1]*22+'px',m:a[2],i:ti[a[3]],c:tc[a[3]]})),
+evs:d.ev.map(e=>({x:e[0],t:e[1],d:e[2]?col[st]:'#4A4A45'})),
+open:()=>this.setState({view:'detail',sel:d.id,toast:''}),review:()=>this.setState({view:'perm',sel:d.id,toast:''}),
+allow:()=>this.setState({done:{...S.done,[d.id]:'allow'},view:'list',toast:'Allowed once in '+d.name}),
+deny:()=>this.setState({done:{...S.done,[d.id]:'deny'},view:'list',toast:'Denied in '+d.name}),
+jump:()=>this.setState({toast:'Switched to '+d.term+' · '+d.name})};});
+const q=S.q.toLowerCase();
+const shown=rows.filter(r=>(r.name+' '+r.folder+' '+r.branch).toLowerCase().includes(q));
+const cur=rows.find(r=>r.id===(S.sel||this.props.sel))||(view==='perm'?rows[0]:rows[3]);
+const need=rows.filter(r=>r.needs).length, work=rows.filter(r=>r.state==='Working').length;
+const bar=need?['need',need+(need===1?' needs you':' need you'),'var(--ac)','Needs you']:work?['work',String(work),'var(--tx)','Working']:['done','Done','var(--ac)','Done'];
+const U={Day:{title:'Today',cost:'$7.42',tokens:'3.1M',v:[4,9,12,6,14,3,7],l:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],p:[['api',4.12],['webapp',2.24],['infra',0.91],['scratch',0.15]],m:[['Opus 5.6',5.10],['Sonnet 5.6',2.17],['Haiku 5.5',0.15]]},
+Week:{title:'This week',cost:'$55.20',tokens:'22.8M',v:[31,44,28,52,61,47,55],l:['W46','W47','W48','W49','W50','W51','W52'],p:[['api',24.80],['webapp',19.60],['infra',8.30],['scratch',2.50]],m:[['Opus 5.6',38.40],['Sonnet 5.6',15.10],['Haiku 5.5',1.70]]},
+Month:{title:'December',cost:'$214.60',tokens:'91.4M',v:[96,140,182,164,231,215],l:['Jul','Aug','Sep','Oct','Nov','Dec'],p:[['api',92.30],['webapp',78.10],['infra',33.40],['scratch',10.80]],m:[['Opus 5.6',146.20],['Sonnet 5.6',61.00],['Haiku 5.5',7.40]]}};
+const u=U[S.range],max=Math.max(...u.v),last=u.v.length-1;
+const bars=u.v.map((v,i)=>({v:'$'+v,h:Math.round(v/max*70)+'px',l:u.l[i],bg:i===last?'#D97757':'#46332B',c:i===last?'var(--tx)':'var(--mu)'}));
+const list=S.group==='Project'?u.p:u.m,top=list[0][1];
+const breakdown=list.map(([n,v])=>({n,v:'$'+v.toFixed(2),w:Math.round(v/top*100)+'%'}));
+const ramp=['#232320','#46332B','#7A4B39','#A96047','#D97757'];
+const step=v=>v<1?0:v<4?1:v<8?2:v<12?3:4;
+const heat=Array.from({length:140},(_,i)=>{const wk=Math.floor(i/7),d=i%7;const r=((i*73+wk*41+17)%97)/97;const v=wk===19?U.Day.v[d]:d>4?r*6-1.5:r*13+wk*0.12;return {o:ramp[step(v)]};});
+const seg=(xs,k)=>xs.map(x=>({label:x,on:S[k]===x,bg:S[k]===x?'#3A3A36':'transparent',c:S[k]===x?'var(--tx)':'var(--mu)',pick:()=>this.setState({[k]:x})}));
+return {isList:view==='list',isDetail:view==='detail',isPerm:view==='perm',isUsage:view==='usage',
+rows:shown,noMatch:shown.length===0,q:S.q,onSearch:e=>this.setState({q:e.target.value}),
+back:()=>this.setState({view:'list',toast:''}),usage:()=>this.setState({view:'usage',toast:''}),
+cur,toast:S.toast,barIcon:'#'+bar[0],barText:bar[1],barColor:bar[2],barLabel:bar[3],
+stats:[{k:'Cost',v:cur.cost},{k:'Tokens in / out',v:cur.io},{k:'Lines',v:cur.lines},{k:'Files',v:cur.files}],
+u,bars,breakdown,heat,legend:ramp.map(o=>({o})),ranges:seg(['Day','Week','Month'],'range'),groups:seg(['Project','Model'],'group')};
+}
+}
+</script>
+
+</body></html>

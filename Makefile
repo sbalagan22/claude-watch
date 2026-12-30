@@ -2,67 +2,101 @@
 #
 # make build      release build of the app (universal)
 # make debug      debug build
-# make test       unit tests + hook bridge + installer tests
-# make run        build and launch
-# make install-hooks   merge the hook config into ~/.claude/settings.json
+# make test       all tests
+# make previews   draw the screens to build/previews
+# make run SUFFIX=x    build and launch a development copy of its own
+# make stop SUFFIX=x   quit that copy and nothing else
+# make remove SUFFIX=x quit that copy and delete everything it made
+# make install-hooks   add the hooks to Claude Code's settings.json
+# make uninstall-hooks remove them again
 # make idle-cpu   measure idle CPU of a running instance
+#
+# SUFFIX gives a copy its own bundle ID, name, data folder, socket and Claude
+# Code settings. Without it you build the real app.
+
+# pipefail needs bash. Without it a failed xcodebuild is hidden by the grep after it.
+SHELL    := /bin/bash
 
 PROJECT  := ClaudeWatch.xcodeproj
 SCHEME   := ClaudeWatch
 CONFIG   := Release
-DERIVED  := build
+SUFFIX   ?=
+DERIVED  := build$(if $(SUFFIX),/$(SUFFIX))
+# Outside Documents, where macOS would ask for permission at every new build.
+TEST_HOME := $(HOME)/Library/Caches/claude-watch/test-home
+IDENTITY := $(if $(SUFFIX),CW_SUFFIX=-$(SUFFIX) CW_NAME_SUFFIX=" $(SUFFIX)")
 APP      := $(DERIVED)/Build/Products/$(CONFIG)/ClaudeWatch.app
 
-.PHONY: all build debug test test-hooks test-installer test-unit run clean generate install-hooks uninstall-hooks idle-cpu lint
+.PHONY: all build debug test previews run stop clean generate install-hooks uninstall-hooks idle-cpu lint
 
 all: build
 
 generate: $(PROJECT)
 
-$(PROJECT): project.yml
+# Sources are listed in the project, so a new file needs a new project.
+$(PROJECT): project.yml $(shell find macapp tests -type d)
 	@command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcodegen"; exit 1; }
 	xcodegen generate
 
 build: generate
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
-		-derivedDataPath $(DERIVED) ONLY_ACTIVE_ARCH=NO build | \
-		grep -E '(error|warning|BUILD)' || true
-	@test -d "$(APP)" && echo "built: $(APP)" || { echo "build failed"; exit 1; }
-	@lipo -archs "$(APP)/Contents/MacOS/ClaudeWatch" 2>/dev/null | \
-		sed 's/^/architectures: /' || true
+	@set -o pipefail; xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
+		-derivedDataPath $(DERIVED) $(IDENTITY) ONLY_ACTIVE_ARCH=NO build 2>&1 | \
+		{ grep -E '(: (error|warning):|BUILD|^xcodebuild: error)' || true; }
+	@echo "built: $(APP)"
+	@lipo -archs "$(APP)/Contents/MacOS/ClaudeWatch" | sed 's/^/architectures: /'
 
 debug: generate
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
-		-derivedDataPath $(DERIVED) build | grep -E '(error|warning|BUILD)' || true
+	@set -o pipefail; xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-derivedDataPath $(DERIVED) $(IDENTITY) build 2>&1 | \
+		{ grep -E '(: (error|warning):|BUILD|^xcodebuild: error)' || true; }
 
-test: test-hooks test-installer test-unit
+# The test host is the real app, so it gets a throwaway home directory and
+# never reads or prunes the sessions of a copy you are actually using.
+test: generate
+	@mkdir -p $(TEST_HOME)
+	@set -o pipefail; TEST_RUNNER_CFFIXED_USER_HOME=$(TEST_HOME) \
+		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-derivedDataPath $(DERIVED) test 2>&1 | tee $(DERIVED)/test.log | \
+		{ grep -E '(Test Case.*(failed|skipped)|: error:|^xcodebuild: error|\*\* TEST|Executed)' || true; }
+	@grep -q 'TEST SUCCEEDED' $(DERIVED)/test.log || { echo "tests did not succeed: see $(DERIVED)/test.log"; exit 1; }
 
-test-hooks:
-	@echo "== hook bridge =="
-	@bash Scripts/test-hooks.sh
+# Draws every screen in RenderPreviewTests from fixtures.
+previews: generate
+	@rm -rf $(DERIVED)/previews; mkdir -p $(DERIVED)/previews $(TEST_HOME)
+	@set -o pipefail; TEST_RUNNER_CFFIXED_USER_HOME=$(TEST_HOME) \
+		TEST_RUNNER_CW_PREVIEWS=$(CURDIR)/$(DERIVED)/previews \
+		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug -derivedDataPath $(DERIVED) \
+		-only-testing:ClaudeWatchTests/RenderPreviewTests test 2>&1 | \
+		{ grep -E '(: error:|\*\* TEST|Executed)' || true; }
+	@ls $(DERIVED)/previews
 
-test-installer:
-	@echo "== installer =="
-	@python3 Scripts/test-installer.py
+# Only ever a development copy, so it cannot touch the installed app or the
+# real ~/.claude. The pattern matches this copy's own path.
+run stop install-hooks uninstall-hooks: PATTERN = $(CURDIR)/$(APP)/Contents/MacOS/ClaudeWatch
+run: need-suffix build stop
+	open -n "$(APP)" $(if $(OPEN),--args -open $(OPEN))
 
-test-unit: generate
-	@echo "== unit tests =="
-	@xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
-		-derivedDataPath $(DERIVED) test 2>&1 | \
-		grep -E '(Test Case|error:|\*\* TEST|Executed)' || true
+stop: need-suffix
+	@pkill -f "^$(PATTERN)" || true
 
-run: build
-	@pkill -x ClaudeWatch 2>/dev/null || true
-	open "$(APP)"
+# Quits a development copy and deletes its data, settings and build.
+remove: need-suffix stop
+	rm -rf "$(HOME)/Library/Application Support/claude_watch-$(SUFFIX)" "$(CURDIR)/build/$(SUFFIX)"
+	@defaults delete com.sukhman.claudewatch-$(SUFFIX) 2>/dev/null || true
 
-install-hooks:
-	python3 Scripts/install-hooks.py
+.PHONY: need-suffix remove
+need-suffix:
+	@[[ "$(SUFFIX)" =~ ^[a-z0-9]{1,12}$$ ]] || { echo "Give the copy a short name of its own: make run SUFFIX=x"; exit 1; }
 
-uninstall-hooks:
-	python3 Scripts/install-hooks.py uninstall
+# Honours CLAUDE_CONFIG_DIR.
+install-hooks: build
+	"$(APP)/Contents/MacOS/ClaudeWatch" --install-hooks
+
+uninstall-hooks: build
+	"$(APP)/Contents/MacOS/ClaudeWatch" --uninstall-hooks
 
 idle-cpu:
-	@bash Scripts/measure-idle-cpu.sh
+	@bash scripts/measure-idle-cpu.sh
 
 clean:
 	rm -rf $(DERIVED) $(PROJECT)

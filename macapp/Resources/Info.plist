@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Claude Watch$(CW_NAME_SUFFIX)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Claude Watch$(CW_NAME_SUFFIX)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>CWSuffix</key>
+	<string>$(CW_SUFFIX)</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Claude Watch activates the terminal or editor window for a Claude Code session when you click its row.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Pairs with your iPhone nearby, and wakes Claude Watch on it for alerts.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_claudewatch._tcp</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>Not affiliated with Anthropic.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lets your paired iPhone reach Claude Watch on this network.</string>
+</dict>
+</plist>

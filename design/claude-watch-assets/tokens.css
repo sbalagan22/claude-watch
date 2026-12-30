@@ -1,0 +1,15 @@
+:root {
+  /* surfaces */
+  --bg-base: #0F0F0E; --bg-panel: #151514; --bg-card: #1C1C1A; --bg-raised: #20201D; --bg-code: #0E0E0D; --bg-menu: #242421;
+  --track: #33332F; --track-fill: #D5D3CA; --line: rgba(250,249,245,.09);
+  /* text */
+  --text: #FAF9F5; --text-muted: #A8A69D; --off: #8A8880;
+  /* state */
+  --accent: #D97757; --accent-on-dark: #E88B69; --failed: #E0675A; --ok: #9DBB8A;
+  /* heatmap, low to high */
+  --heat-0: #232320; --heat-1: #46332B; --heat-2: #7A4B39; --heat-3: #A96047; --heat-4: #D97757;
+  /* type */
+  --font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; --mono: ui-monospace, Menlo, monospace;
+  /* radius */
+  --r-button: 7px; --r-code: 9px; --r-card: 11px; --r-panel: 14px;
+}

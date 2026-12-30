@@ -4,3 +4,26 @@ DerivedData/
 *.xcodeproj/
 *.xcworkspace/
 .DS_Store
+
+# Web / Next.js
+node_modules/
+.next/
+out/
+.env*.local
+.env
+lighthouse-report.json
+*.tsbuildinfo
+
+# Release files
+dist/
+next-env.d.ts
+.vexp/
+
+# Swift package
+/shared/WatchLink/.build/
+/shared/WatchLink/.swiftpm/
+# Your signing team, for the iPhone app
+/phoneapp/Local.xcconfig
+
+# AI tools, with paths of this Mac
+.codex/

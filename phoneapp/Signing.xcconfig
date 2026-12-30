@@ -1,0 +1,8 @@
+// The team that signs the iPhone app is yours, so it stays out of git. Apple
+// gives an app ID to one team only, so you need one of your own as well. Put both
+// in Local.xcconfig, next to this file:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   PHONE_BUNDLE_ID = com.yourname.claudewatch.phone
+PHONE_BUNDLE_ID = com.sukhman.claudewatch.phone
+#include? "Local.xcconfig"
